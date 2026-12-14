@@ -238,7 +238,7 @@ public class BaseIconFactory implements AutoCloseable {
 
         if (adaptiveIcon instanceof Extender extender) {
             info = extender.getExtendedInfo(bitmap, color, this, scale[0]);
-        } else if (IconProvider.ATLEAST_T && mThemeController != null && adaptiveIcon instanceof AdaptiveIconDrawable aid) {
+        } else if (mThemeController != null && adaptiveIcon instanceof AdaptiveIconDrawable aid) {
             info.setThemedBitmap(
                     mThemeController.createThemedBitmap(
                         aid,

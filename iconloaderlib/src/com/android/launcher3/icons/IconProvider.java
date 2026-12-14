@@ -155,7 +155,7 @@ public class IconProvider {
         }
         if (icon == null) {
             icon = loadPackageIconWithFallback(info, appInfo, iconDpi);
-            if (ATLEAST_T && icon instanceof AdaptiveIconDrawable && td != null) {
+            if (icon instanceof AdaptiveIconDrawable && td != null) {
                 CustomAdaptiveIconDrawable aid = (CustomAdaptiveIconDrawable) CustomAdaptiveIconDrawable.wrapNonNull(
                     icon
                 );

@@ -36,12 +36,14 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.os.Build
 import android.util.Log
+import app.lawnchair.icons.CustomAdaptiveIconDrawable
 import app.lawnchair.icons.shouldForceMonochrome
 import com.android.launcher3.Flags
 import com.android.launcher3.icons.BaseIconFactory
 import com.android.launcher3.icons.BaseIconFactory.MODE_ALPHA
 import com.android.launcher3.icons.BitmapInfo
 import com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR
+import com.android.launcher3.icons.IconProvider
 import com.android.launcher3.icons.IconThemeController
 import com.android.launcher3.icons.MonochromeIconFactory
 import com.android.launcher3.icons.SourceHint
@@ -92,7 +94,8 @@ class MonoIconThemeController(
         isFileDrawable: Boolean,
         shouldForceThemeIcon: Boolean,
     ): Drawable? {
-        val mono = base.monochrome
+        val mono = (base as? CustomAdaptiveIconDrawable)?.monochrome
+            ?: if (IconProvider.ATLEAST_T) base.monochrome else null
         if (mono != null) {
             return ClippedMonoDrawable(mono, shapePath)
         }

@@ -167,7 +167,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         if (!(drawable instanceof AdaptiveIconDrawable)) {
             return null;
         }
-        AdaptiveIconDrawable aid = (AdaptiveIconDrawable) drawable;
+        CustomAdaptiveIconDrawable aid = (CustomAdaptiveIconDrawable) CustomAdaptiveIconDrawable.wrapNonNull(drawable);
 
         ClockDrawableWrapper wrapper = new ClockDrawableWrapper(aid);
         AnimationInfo info = wrapper.mAnimationInfo;
@@ -196,7 +196,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
             info.secondLayerIndex = INVALID_VALUE;
         }
 
-        if (ATLEAST_T && aid.getMonochrome() instanceof LayerDrawable) {
+        if (aid.getMonochrome() instanceof LayerDrawable) {
             wrapper.mThemeInfo = info.copyForIcon(new AdaptiveIconDrawable(
                     new ColorDrawable(Color.WHITE), aid.getMonochrome().mutate()));
         }
