@@ -64,23 +64,38 @@ class MonoIconThemeController(
         factory: BaseIconFactory,
         sourceHint: SourceHint?,
     ): ThemedBitmap? {
+        val shapePath = factory.getShapePath(icon, Rect(0, 0, info.icon.width, info.icon.height))
         val mono =
             getMonochromeDrawable(
                 icon,
                 info,
-                factory.getShapePath(icon, Rect(0, 0, info.icon.width, info.icon.height)),
+                shapePath,
                 sourceHint?.isFileDrawable ?: false,
                 shouldForceThemeIcon,
-            )
-        if (mono != null) {
-            return MonoThemedBitmap(
-                factory.createIconBitmap(mono, ICON_VISIBLE_AREA_FACTOR, MODE_ALPHA),
-                factory.whiteShadowLayer,
-                colorProvider,
-            )
-        }
-        return null
+            ) ?: return null
+        return MonoThemedBitmap(
+            factory.createIconBitmap(mono, ICON_VISIBLE_AREA_FACTOR, MODE_ALPHA),
+            factory.whiteShadowLayer,
+            colorProvider,
+        )
     }
+
+    // LC-Note: render mono with shape path
+    override fun createThemedBitmap(
+        monochrome: Drawable,
+        shapePath: Path,
+        info: BitmapInfo,
+        factory: BaseIconFactory,
+        sourceHint: SourceHint?,
+    ): ThemedBitmap = MonoThemedBitmap(
+        factory.createIconBitmap(
+            ClippedMonoDrawable(monochrome, shapePath),
+            ICON_VISIBLE_AREA_FACTOR,
+            MODE_ALPHA,
+        ),
+        factory.whiteShadowLayer,
+        colorProvider,
+    )
 
     /**
      * Returns a monochromatic version of the given drawable or null, if it is not supported

@@ -76,7 +76,8 @@ import androidx.core.graphics.PathParser;
  * drawn in place of the two (background and foreground) layers. This drawable is tinted
  * according to the device or surface theme.
  */
-public class CustomAdaptiveIconDrawable extends AdaptiveIconDrawable implements Drawable.Callback {
+public class CustomAdaptiveIconDrawable extends AdaptiveIconDrawable
+        implements Drawable.Callback, MonochromeSourceDrawable {
 
     /**
      * Mask path is defined inside device configuration in following dimension: [100 x 100]
@@ -143,6 +144,8 @@ public class CustomAdaptiveIconDrawable extends AdaptiveIconDrawable implements 
 
     private boolean mSuspendChildInvalidation;
     private boolean mChildRequestedInvalidation;
+    @Nullable
+    private Drawable mMonochromeSource;
     private final Canvas mCanvas;
     private Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG |
         Paint.FILTER_BITMAP_FLAG);
@@ -324,6 +327,17 @@ public class CustomAdaptiveIconDrawable extends AdaptiveIconDrawable implements 
     @Nullable
     public Drawable getMonochrome() {
         return mLayerState.mChildren[MONOCHROME_ID].mDrawable;
+    }
+
+    @Override
+    @Nullable
+    public Drawable getMonochromeSource() {
+        return mMonochromeSource;
+    }
+
+    @Override
+    public void setMonochromeSource(@Nullable Drawable monochromeSource) {
+        mMonochromeSource = monochromeSource;
     }
 
     @Override
