@@ -197,7 +197,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         }
 
         if (aid.getMonochrome() instanceof LayerDrawable) {
-            wrapper.mThemeInfo = info.copyForIcon(new AdaptiveIconDrawable(
+            wrapper.mThemeInfo = info.copyForIcon(new CustomAdaptiveIconDrawable(
                     new ColorDrawable(Color.WHITE), aid.getMonochrome().mutate()));
         }
         info.applyTime(Calendar.getInstance(), foreground);
@@ -207,7 +207,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
     @Override
     public ClockBitmapInfo getExtendedInfo(Bitmap bitmap, int color,
             BaseIconFactory iconFactory, float normalizationScale) {
-        AdaptiveIconDrawable background = new AdaptiveIconDrawable(
+        CustomAdaptiveIconDrawable background = new CustomAdaptiveIconDrawable(
                 getBackground().getConstantState().newDrawable(), null);
         Bitmap flattenBG = iconFactory.createScaledBitmap(background,
                 BaseIconFactory.MODE_HARDWARE_WITH_SHADOW);

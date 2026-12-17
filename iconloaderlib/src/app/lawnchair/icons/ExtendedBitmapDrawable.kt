@@ -7,6 +7,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
 import android.os.Build
+import com.android.launcher3.icons.ClockDrawableWrapper
 
 interface IconPackDrawable {
     val isFromIconPack: Boolean
@@ -54,6 +55,7 @@ open class ExtendedBitmapDrawable(
             monochrome: Drawable,
             isFromIconPack: Boolean,
         ): Drawable = when (drawable) {
+            is ClockDrawableWrapper -> drawable
             is AdaptiveIconDrawable -> CustomAdaptiveIconDrawable(
                 drawable.background,
                 drawable.foreground,
@@ -69,6 +71,7 @@ open class ExtendedBitmapDrawable(
             source: Drawable,
             isFromIconPack: Boolean,
         ): Drawable = when (drawable) {
+            is ClockDrawableWrapper -> drawable.apply { monochromeSource = source }
             is AdaptiveIconDrawable -> CustomAdaptiveIconDrawable(
                 drawable.background,
                 drawable.foreground,
