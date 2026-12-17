@@ -64,11 +64,19 @@ open class ExtendedBitmapDrawable(
                 // Fallback to static
                 MonochromeDrawableWrapper(drawable, monochrome, isFromIconPack)
             }
-            is AdaptiveIconDrawable -> CustomAdaptiveIconDrawable(
-                drawable.background,
-                drawable.foreground,
-                monochrome,
-            )
+            is AdaptiveIconDrawable -> if (isFromIconPack) {
+                IconPackAdaptiveIconDrawable(
+                    drawable.background,
+                    drawable.foreground,
+                    monochrome,
+                )
+            } else {
+                CustomAdaptiveIconDrawable(
+                    drawable.background,
+                    drawable.foreground,
+                    monochrome,
+                )
+            }
             is ExtendedBitmapDrawable -> drawable.apply { this.monochrome = monochrome }
             else -> MonochromeDrawableWrapper(drawable, monochrome, isFromIconPack)
         }
@@ -80,11 +88,20 @@ open class ExtendedBitmapDrawable(
             isFromIconPack: Boolean,
         ): Drawable = when (drawable) {
             is ClockDrawableWrapper -> drawable.apply { monochromeSource = source }
-            is AdaptiveIconDrawable -> CustomAdaptiveIconDrawable(
-                drawable.background,
-                drawable.foreground,
-            ).apply {
-                monochromeSource = source
+            is AdaptiveIconDrawable -> if (isFromIconPack) {
+                IconPackAdaptiveIconDrawable(
+                    drawable.background,
+                    drawable.foreground,
+                ).apply {
+                    monochromeSource = source
+                }
+            } else {
+                CustomAdaptiveIconDrawable(
+                    drawable.background,
+                    drawable.foreground,
+                ).apply {
+                    monochromeSource = source
+                }
             }
             is MonochromeSourceDrawable -> drawable.apply { monochromeSource = source }
             else -> MonochromeDrawableWrapper(drawable, null, isFromIconPack, source)
@@ -101,3 +118,14 @@ class MonochromeDrawableWrapper(
     override val isFromIconPack: Boolean,
     override var monochromeSource: Drawable? = null,
 ) : DrawableWrapper(drawable), IconPackDrawable, MonochromeSourceDrawable
+
+class IconPackAdaptiveIconDrawable(
+    background: Drawable?,
+    foreground: Drawable?,
+    monochrome: Drawable? = null,
+    override val isFromIconPack: Boolean = true,
+) : CustomAdaptiveIconDrawable(background, foreground, monochrome),
+    IconPackDrawable,
+    MonochromeSourceDrawable {
+    override var monochromeSource: Drawable? = null
+}
