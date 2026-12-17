@@ -6,6 +6,7 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import com.android.launcher3.icons.ClockDrawableWrapper
 
@@ -55,7 +56,14 @@ open class ExtendedBitmapDrawable(
             monochrome: Drawable,
             isFromIconPack: Boolean,
         ): Drawable = when (drawable) {
-            is ClockDrawableWrapper -> drawable
+            is ClockDrawableWrapper -> if (drawable.monochrome != null) {
+                drawable
+            } else if (monochrome is LayerDrawable) {
+                drawable.apply { overrideMonochrome(monochrome) }
+            } else {
+                // Fallback to static
+                MonochromeDrawableWrapper(drawable, monochrome, isFromIconPack)
+            }
             is AdaptiveIconDrawable -> CustomAdaptiveIconDrawable(
                 drawable.background,
                 drawable.foreground,

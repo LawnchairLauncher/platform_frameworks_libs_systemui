@@ -98,6 +98,14 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         super(base.getBackground(), base.getForeground());
     }
 
+    /** LC-Note: Allow overriding monochrome layer*/
+    public void overrideMonochrome(Drawable monochrome) {
+        if (monochrome instanceof LayerDrawable) {
+            mThemeInfo = mAnimationInfo.copyForIcon(new CustomAdaptiveIconDrawable(
+                new ColorDrawable(Color.WHITE), monochrome.mutate()));
+        }
+    }
+    
     @Override
     public Drawable getMonochrome() {
         if (mThemeInfo == null) {
