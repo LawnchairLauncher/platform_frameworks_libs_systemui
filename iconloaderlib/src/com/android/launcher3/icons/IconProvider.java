@@ -221,8 +221,8 @@ public class IconProvider {
             if (id != ID_NULL) {
                 if (DEBUG) Log.d(TAG, "Got icon #" + id);
                 Drawable drawable = resources.getDrawableForDensity(id, iconDpi, null /* theme */);
-                if (ATLEAST_T && drawable instanceof AdaptiveIconDrawable && td != null) {
-                    AdaptiveIconDrawable aid = (AdaptiveIconDrawable) drawable;
+                if (drawable instanceof AdaptiveIconDrawable && td != null) {
+                    CustomAdaptiveIconDrawable aid = (CustomAdaptiveIconDrawable) CustomAdaptiveIconDrawable.wrapNonNull(drawable);
                     if  (aid.getMonochrome() != null) {
                         return drawable;
                     }
@@ -231,7 +231,7 @@ public class IconProvider {
                         int monoId = ta.getResourceId(IconProvider.getDay(), ID_NULL);
                         ta.recycle();
                         return monoId == ID_NULL ? drawable
-                                : new AdaptiveIconDrawable(aid.getBackground(), aid.getForeground(),
+                                : new CustomAdaptiveIconDrawable(aid.getBackground(), aid.getForeground(),
                                         new ThemeData(td.mResources, monoId).loadPaddedDrawable());
                     }
                 }
