@@ -15,7 +15,6 @@
  */
 package com.android.launcher3.icons;
 
-import static com.android.launcher3.icons.IconProvider.ATLEAST_T;
 import static com.android.launcher3.icons.cache.CacheLookupFlag.DEFAULT_LOOKUP_FLAG;
 
 import android.annotation.TargetApi;
@@ -98,8 +97,8 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         super(base.getBackground(), base.getForeground());
     }
 
-    /** LC-Note: Allow overriding monochrome layer*/
-    public void overrideMonochrome(Drawable monochrome) {
+    /** LC-Note: Allow overriding monochrome layer */
+    public void overrideMonochromeDrawable(Drawable monochrome) {
         boolean isStatic = !(monochrome instanceof LayerDrawable);
         Drawable layered = isStatic
             ? new LayerDrawable(new Drawable[]{monochrome})
@@ -111,6 +110,24 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
             mThemeInfo.hourLayerIndex = INVALID_VALUE;
             mThemeInfo.minuteLayerIndex = INVALID_VALUE;
             mThemeInfo.secondLayerIndex = INVALID_VALUE;
+        } else {
+            int layerCount = ((LayerDrawable) layered).getNumberOfLayers();
+            if (mThemeInfo.hourLayerIndex >= layerCount) {
+                mThemeInfo.hourLayerIndex = INVALID_VALUE;
+            }
+            if (mThemeInfo.minuteLayerIndex >= layerCount) {
+                mThemeInfo.minuteLayerIndex = INVALID_VALUE;
+            }
+            if (mThemeInfo.secondLayerIndex >= layerCount) {
+                mThemeInfo.secondLayerIndex = INVALID_VALUE;
+            }
+        }
+    }
+
+    /** LC-Note: Override monochrome source */
+    public void overrideMonochromeSource(ClockDrawableWrapper source) {
+        if (source.mThemeInfo != null) {
+            mThemeInfo = source.mThemeInfo;
         }
     }
     

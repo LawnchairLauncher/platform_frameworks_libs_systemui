@@ -6,7 +6,6 @@ import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.DrawableWrapper
-import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import com.android.launcher3.icons.ClockDrawableWrapper
 
@@ -55,26 +54,33 @@ open class ExtendedBitmapDrawable(
             drawable: Drawable,
             monochrome: Drawable,
             isFromIconPack: Boolean,
-        ): Drawable = when (drawable) {
-            is ClockDrawableWrapper -> {
-                if (drawable.monochrome == null) drawable.overrideMonochrome(monochrome)
-                drawable
+        ): Drawable {
+            if (drawable is ClockDrawableWrapper) {
+                when (monochrome) {
+                    is ClockDrawableWrapper -> drawable.overrideMonochromeSource(monochrome)
+                    else -> drawable.overrideMonochromeDrawable(monochrome)
+                }
+                return drawable
             }
-            is AdaptiveIconDrawable -> if (isFromIconPack) {
-                IconPackAdaptiveIconDrawable(
-                    drawable.background,
-                    drawable.foreground,
-                    monochrome,
-                )
-            } else {
-                CustomAdaptiveIconDrawable(
-                    drawable.background,
-                    drawable.foreground,
-                    monochrome,
-                )
+            val layer = (monochrome as? ClockDrawableWrapper)?.monochrome ?: monochrome
+
+            return when (drawable) {
+                is AdaptiveIconDrawable -> if (isFromIconPack) {
+                    IconPackAdaptiveIconDrawable(
+                        drawable.background,
+                        drawable.foreground,
+                        layer,
+                    )
+                } else {
+                    CustomAdaptiveIconDrawable(
+                        drawable.background,
+                        drawable.foreground,
+                        layer,
+                    )
+                }
+                is ExtendedBitmapDrawable -> drawable.apply { this.monochrome = layer }
+                else -> MonochromeDrawableWrapper(drawable, layer, isFromIconPack)
             }
-            is ExtendedBitmapDrawable -> drawable.apply { this.monochrome = monochrome }
-            else -> MonochromeDrawableWrapper(drawable, monochrome, isFromIconPack)
         }
 
         @JvmStatic
