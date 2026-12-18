@@ -56,13 +56,9 @@ open class ExtendedBitmapDrawable(
             monochrome: Drawable,
             isFromIconPack: Boolean,
         ): Drawable = when (drawable) {
-            is ClockDrawableWrapper -> if (drawable.monochrome != null) {
+            is ClockDrawableWrapper -> {
+                if (drawable.monochrome == null) drawable.overrideMonochrome(monochrome)
                 drawable
-            } else if (monochrome is LayerDrawable) {
-                drawable.apply { overrideMonochrome(monochrome) }
-            } else {
-                // Fallback to static
-                MonochromeDrawableWrapper(drawable, monochrome, isFromIconPack)
             }
             is AdaptiveIconDrawable -> if (isFromIconPack) {
                 IconPackAdaptiveIconDrawable(

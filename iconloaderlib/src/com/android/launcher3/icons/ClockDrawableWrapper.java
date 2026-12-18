@@ -100,9 +100,17 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
 
     /** LC-Note: Allow overriding monochrome layer*/
     public void overrideMonochrome(Drawable monochrome) {
-        if (monochrome instanceof LayerDrawable) {
-            mThemeInfo = mAnimationInfo.copyForIcon(new CustomAdaptiveIconDrawable(
-                new ColorDrawable(Color.WHITE), monochrome.mutate()));
+        boolean isStatic = !(monochrome instanceof LayerDrawable);
+        Drawable layered = isStatic
+            ? new LayerDrawable(new Drawable[]{monochrome})
+            : monochrome;
+
+        mThemeInfo = mAnimationInfo.copyForIcon(new CustomAdaptiveIconDrawable(
+            new ColorDrawable(Color.WHITE), layered.mutate()));
+        if (isStatic) {
+            mThemeInfo.hourLayerIndex = INVALID_VALUE;
+            mThemeInfo.minuteLayerIndex = INVALID_VALUE;
+            mThemeInfo.secondLayerIndex = INVALID_VALUE;
         }
     }
     
