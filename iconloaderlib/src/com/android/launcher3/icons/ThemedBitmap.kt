@@ -17,7 +17,9 @@
 package com.android.launcher3.icons
 
 import android.content.Context
+import android.graphics.Path
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Drawable
 import com.android.launcher3.icons.cache.CachingLogic
 import com.android.launcher3.util.ComponentKey
 
@@ -52,6 +54,15 @@ interface IconThemeController {
         factory: BaseIconFactory,
         sourceHint: SourceHint? = null,
     ): ThemedBitmap?
+
+    // LC-Note: overload for explicit monochrome and shape path
+    fun createThemedBitmap(
+        monochrome: Drawable,
+        shapePath: Path,
+        info: BitmapInfo,
+        factory: BaseIconFactory,
+        sourceHint: SourceHint? = null,
+    ): ThemedBitmap? = null
 
     fun decode(
         data: ByteArray,

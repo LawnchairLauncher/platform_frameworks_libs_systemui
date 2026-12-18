@@ -54,6 +54,7 @@ import app.lawnchair.icons.CustomAdaptiveIconDrawable;
 import app.lawnchair.icons.ExtendedBitmapDrawable;
 import app.lawnchair.icons.FixedScaleDrawable;
 import app.lawnchair.icons.IconPreferencesKt;
+import app.lawnchair.icons.MonochromeDrawableWrapper;
 
 /**
  * This class will be moved to androidx library. There shouldn't be any dependency outside
@@ -220,10 +221,14 @@ public class BaseIconFactory implements AutoCloseable {
     public BitmapInfo createBadgedIconBitmap(@NonNull Drawable icon,
             @Nullable IconOptions options) {
         float[] scale = new float[1];
+        Drawable monochrome = ExtendedBitmapDrawable.getMonochromeLayer(icon);
+        Drawable monochromeSource = ExtendedBitmapDrawable.getMonochromeSource(icon);
         Drawable tempIcon = icon;
+        Drawable bitmapIcon = icon instanceof MonochromeDrawableWrapper wrapper
+                ? wrapper.getDrawable() : icon;
         if (options != null
                 && options.mIsArchived
-                && icon instanceof BitmapDrawable bitmapDrawable) {
+                && bitmapIcon instanceof BitmapDrawable bitmapDrawable) {
             // b/358123888
             // Pre-archived apps can have BitmapDrawables without insets.
             // Need to convert to Adaptive Icon with insets to avoid cropping.
@@ -238,15 +243,52 @@ public class BaseIconFactory implements AutoCloseable {
 
         if (adaptiveIcon instanceof Extender extender) {
             info = extender.getExtendedInfo(bitmap, color, this, scale[0]);
-        } else if (IconProvider.ATLEAST_T && mThemeController != null && adaptiveIcon instanceof AdaptiveIconDrawable aid) {
-            info.setThemedBitmap(
-                    mThemeController.createThemedBitmap(
-                        aid,
-                        info,
-                        this,
-                        options == null ? null : options.mSourceHint
-                    )
-            );
+        } else if (mThemeController != null) {
+            // LC-Note: support monochromeSource
+            if (monochromeSource != null) {
+                float[] monochromeScale = new float[1];
+                Drawable normalizedSource =
+                        normalizeAndWrapToAdaptiveIcon(monochromeSource, monochromeScale);
+                if (normalizedSource instanceof AdaptiveIconDrawable aid) {
+                    info.setThemedBitmap(
+                            mThemeController.createThemedBitmap(
+                                    aid,
+                                    info,
+                                    this,
+                                    options == null ? null : options.mSourceHint
+                            )
+                    );
+                }
+            } else if (monochrome == null) {
+                monochrome = ExtendedBitmapDrawable.getMonochromeLayer(adaptiveIcon);
+            }
+            // LC-Note: render monochrome layer
+            if (monochromeSource == null && monochrome != null) {
+                AdaptiveIconDrawable shapeIcon = adaptiveIcon instanceof AdaptiveIconDrawable aid
+                        ? aid : new AdaptiveIconDrawable(new ColorDrawable(Color.WHITE), null);
+                info.setThemedBitmap(
+                        mThemeController.createThemedBitmap(
+                                monochrome,
+                                getShapePath(
+                                        shapeIcon,
+                                        new Rect(0, 0, bitmap.getWidth(), bitmap.getHeight())
+                                ),
+                                info,
+                                this,
+                                options == null ? null : options.mSourceHint
+                        )
+                );
+            } else if (monochromeSource == null
+                    && adaptiveIcon instanceof AdaptiveIconDrawable aid) {
+                info.setThemedBitmap(
+                        mThemeController.createThemedBitmap(
+                                aid,
+                                info,
+                                this,
+                                options == null ? null : options.mSourceHint
+                        )
+                );
+            }
         }
         FlagOp flagOp = getBitmapFlagOp(options);
         if (adaptiveIcon instanceof WrappedAdaptiveIcon) {

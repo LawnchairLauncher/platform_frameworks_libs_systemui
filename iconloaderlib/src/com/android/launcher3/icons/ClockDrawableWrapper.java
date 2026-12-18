@@ -15,7 +15,6 @@
  */
 package com.android.launcher3.icons;
 
-import static com.android.launcher3.icons.IconProvider.ATLEAST_T;
 import static com.android.launcher3.icons.cache.CacheLookupFlag.DEFAULT_LOOKUP_FLAG;
 
 import android.annotation.TargetApi;
@@ -98,6 +97,40 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         super(base.getBackground(), base.getForeground());
     }
 
+    /** LC-Note: Allow overriding monochrome layer */
+    public void overrideMonochromeDrawable(Drawable monochrome) {
+        boolean isStatic = !(monochrome instanceof LayerDrawable);
+        Drawable layered = isStatic
+            ? new LayerDrawable(new Drawable[]{monochrome})
+            : monochrome;
+
+        mThemeInfo = mAnimationInfo.copyForIcon(new CustomAdaptiveIconDrawable(
+            new ColorDrawable(Color.WHITE), layered.mutate()));
+        if (isStatic) {
+            mThemeInfo.hourLayerIndex = INVALID_VALUE;
+            mThemeInfo.minuteLayerIndex = INVALID_VALUE;
+            mThemeInfo.secondLayerIndex = INVALID_VALUE;
+        } else {
+            int layerCount = ((LayerDrawable) layered).getNumberOfLayers();
+            if (mThemeInfo.hourLayerIndex >= layerCount) {
+                mThemeInfo.hourLayerIndex = INVALID_VALUE;
+            }
+            if (mThemeInfo.minuteLayerIndex >= layerCount) {
+                mThemeInfo.minuteLayerIndex = INVALID_VALUE;
+            }
+            if (mThemeInfo.secondLayerIndex >= layerCount) {
+                mThemeInfo.secondLayerIndex = INVALID_VALUE;
+            }
+        }
+    }
+
+    /** LC-Note: Override monochrome source */
+    public void overrideMonochromeSource(ClockDrawableWrapper source) {
+        if (source.mThemeInfo != null) {
+            mThemeInfo = source.mThemeInfo;
+        }
+    }
+    
     @Override
     public Drawable getMonochrome() {
         if (mThemeInfo == null) {
@@ -167,7 +200,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
         if (!(drawable instanceof AdaptiveIconDrawable)) {
             return null;
         }
-        AdaptiveIconDrawable aid = (AdaptiveIconDrawable) drawable;
+        CustomAdaptiveIconDrawable aid = (CustomAdaptiveIconDrawable) CustomAdaptiveIconDrawable.wrapNonNull(drawable);
 
         ClockDrawableWrapper wrapper = new ClockDrawableWrapper(aid);
         AnimationInfo info = wrapper.mAnimationInfo;
@@ -196,8 +229,8 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
             info.secondLayerIndex = INVALID_VALUE;
         }
 
-        if (ATLEAST_T && aid.getMonochrome() instanceof LayerDrawable) {
-            wrapper.mThemeInfo = info.copyForIcon(new AdaptiveIconDrawable(
+        if (aid.getMonochrome() instanceof LayerDrawable) {
+            wrapper.mThemeInfo = info.copyForIcon(new CustomAdaptiveIconDrawable(
                     new ColorDrawable(Color.WHITE), aid.getMonochrome().mutate()));
         }
         info.applyTime(Calendar.getInstance(), foreground);
@@ -207,7 +240,7 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
     @Override
     public ClockBitmapInfo getExtendedInfo(Bitmap bitmap, int color,
             BaseIconFactory iconFactory, float normalizationScale) {
-        AdaptiveIconDrawable background = new AdaptiveIconDrawable(
+        CustomAdaptiveIconDrawable background = new CustomAdaptiveIconDrawable(
                 getBackground().getConstantState().newDrawable(), null);
         Bitmap flattenBG = iconFactory.createScaledBitmap(background,
                 BaseIconFactory.MODE_HARDWARE_WITH_SHADOW);
