@@ -148,8 +148,8 @@ class MonoIconThemeController(
         val colors = colorProvider(context)
         originalIcon.mutate()
         // LC-Note: support API 32 and below
-        var monoDrawable = (CustomAdaptiveIconDrawable.wrapNonNull(originalIcon) as CustomAdaptiveIconDrawable)
-            .monochrome?.apply { setTint(colors[1]) }
+        var monoDrawable = (CustomAdaptiveIconDrawable.wrapNonNull(originalIcon) as? CustomAdaptiveIconDrawable)
+            ?.monochrome?.apply { setTint(colors[1]) }
 
         if (monoDrawable == null) {
             info?.themedBitmap?.let { themedBitmap ->
