@@ -23,8 +23,6 @@ import android.graphics.Bitmap
 import android.graphics.Bitmap.Config.ALPHA_8
 import android.graphics.Bitmap.Config.ARGB_8888
 import android.graphics.Bitmap.Config.HARDWARE
-import android.graphics.BlendMode.SRC_IN
-import android.graphics.BlendModeColorFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Path
@@ -49,6 +47,9 @@ import com.android.launcher3.icons.MonochromeIconFactory
 import com.android.launcher3.icons.SourceHint
 import com.android.launcher3.icons.ThemedBitmap
 import java.nio.ByteBuffer
+
+import androidx.core.graphics.BlendModeColorFilterCompat
+import androidx.core.graphics.BlendModeCompat
 
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 class MonoIconThemeController(
@@ -173,7 +174,10 @@ class MonoIconThemeController(
                     monoDrawable =
                         InsetDrawable(
                             BitmapDrawable(drawableBitmap).apply {
-                                colorFilter = BlendModeColorFilter(colors[1], SRC_IN)
+                                colorFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                                    colors[1],
+                                    BlendModeCompat.SRC_IN,
+                                )
                             },
                             AdaptiveIconDrawable.getExtraInsetFraction() / 2,
                         )
