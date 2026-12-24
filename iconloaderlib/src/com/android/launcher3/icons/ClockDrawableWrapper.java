@@ -23,8 +23,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
-import android.graphics.BlendMode;
-import android.graphics.BlendModeColorFilter;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -52,6 +50,9 @@ import java.util.function.IntFunction;
 
 import app.lawnchair.icons.ClockMetadata;
 import app.lawnchair.icons.CustomAdaptiveIconDrawable;
+
+import androidx.core.graphics.BlendModeColorFilterCompat;
+import androidx.core.graphics.BlendModeCompat;
 
 /**
  * Wrapper over {@link AdaptiveIconDrawable} to intercept icon flattening logic for dynamic
@@ -361,7 +362,8 @@ public class ClockDrawableWrapper extends CustomAdaptiveIconDrawable implements 
                 tintedDrawable.setTint(colors[1]);
                 info = themeData.copyForIcon(tintedDrawable);
                 bg = themeBackground;
-                bgFilter = new BlendModeColorFilter(colors[0], BlendMode.SRC_IN);
+                bgFilter = BlendModeColorFilterCompat.createBlendModeColorFilterCompat(
+                        colors[0], BlendModeCompat.SRC_IN);
             } else {
                 info = animInfo;
                 themedFgColor = NO_COLOR;
