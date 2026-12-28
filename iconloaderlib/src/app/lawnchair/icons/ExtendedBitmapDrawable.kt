@@ -29,10 +29,11 @@ open class ExtendedBitmapDrawable(
     companion object {
 
         fun wrap(res: Resources, drawable: Drawable?, isFromIconPack: Boolean): Drawable? {
-            return if (drawable is BitmapDrawable) {
-                ExtendedBitmapDrawable(res, drawable.bitmap, isFromIconPack)
-            } else {
-                drawable
+            return when (drawable) {
+                null, is AdaptiveIconDrawable -> drawable
+                is BitmapDrawable -> ExtendedBitmapDrawable(res, drawable.bitmap, isFromIconPack)
+                // e.g. vectors, keep isFromIconPack so they don't get wrapped in an adaptive icon
+                else -> MonochromeDrawableWrapper(drawable, null, isFromIconPack)
             }
         }
 
