@@ -50,6 +50,7 @@ import com.android.launcher3.util.UserIconInfo;
 
 import java.lang.annotation.Retention;
 
+import app.lawnchair.icons.AdaptiveIconGenerator;
 import app.lawnchair.icons.CustomAdaptiveIconDrawable;
 import app.lawnchair.icons.ExtendedBitmapDrawable;
 import app.lawnchair.icons.FixedScaleDrawable;
@@ -416,7 +417,17 @@ public class BaseIconFactory implements AutoCloseable {
         float scale;
 
         if (shrinkNonAdaptiveIcons && !(icon instanceof AdaptiveIconDrawable)) {
-            scale = new IconNormalizer(mIconBitmapSize).getScale(icon);
+            if (IconPreferencesKt.shouldAutoAdaptiveCrop(mContext)) {
+                Drawable generated = new AdaptiveIconGenerator(mContext, icon, mIconBitmapSize)
+                        .getResult();
+                if (generated instanceof AdaptiveIconDrawable) {
+                    outScale[0] = new IconNormalizer(mContext, mIconBitmapSize)
+                            .getScale(generated);
+                    return generated;
+                }
+            }
+
+            scale = new IconNormalizer(mContext, mIconBitmapSize).getScale(icon);
 
             int wrapperBackgroundColor = IconPreferencesKt.getWrapperBackgroundColor(mContext,
                 icon);
@@ -430,7 +441,7 @@ public class BaseIconFactory implements AutoCloseable {
                 foreground
             );
 
-            scale = new IconNormalizer(mIconBitmapSize).getScale(wrapper);
+            scale = new IconNormalizer(mContext, mIconBitmapSize).getScale(wrapper);
             outScale[0] = scale;
 
             return wrapper;
@@ -444,7 +455,7 @@ public class BaseIconFactory implements AutoCloseable {
                 outScale[0] = ICON_VISIBLE_AREA_FACTOR;
                 return wrapToAdaptiveIcon(icon);
             } else {
-                scale = new IconNormalizer(mIconBitmapSize).getScale(icon);
+                scale = new IconNormalizer(mContext, mIconBitmapSize).getScale(icon);
                 outScale[0] = scale;
                 return icon;
             }
@@ -476,9 +487,18 @@ public class BaseIconFactory implements AutoCloseable {
         if (icon instanceof AdaptiveIconDrawable aid) {
             return aid;
         } else {
+            if (IconPreferencesKt.shouldAutoAdaptiveCrop(mContext)) {
+                Drawable generated = new AdaptiveIconGenerator(mContext, icon, mIconBitmapSize)
+                        .getResult();
+                if (generated instanceof AdaptiveIconDrawable aid) {
+                    aid.setBounds(0, 0, 1, 1);
+                    return aid;
+                }
+            }
+
             int wrapperBackgroundColor = IconPreferencesKt.getWrapperBackgroundColor(mContext, icon);
 
-            float scale = new IconNormalizer(mIconBitmapSize).getScale(icon);
+            float scale = new IconNormalizer(mContext, mIconBitmapSize).getScale(icon);
             CustomAdaptiveIconDrawable dr = new CustomAdaptiveIconDrawable(
                     new ColorDrawable(wrapperBackgroundColor), createScaledDrawable(icon, scale * LEGACY_ICON_SCALE));
             dr.setBounds(0, 0, 1, 1);
